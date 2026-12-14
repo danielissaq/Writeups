@@ -29,7 +29,7 @@ Audited the primary web port to discover internal documents, configurations, or 
 ### 3. Identity Cracking (HTTP Basic Authentication)
 Targeted the explicit `/protected/` URI using the extracted identity profile to reverse engineer access parameters.
 * **Core Action:** Executed high thread authentication attempts passing the leaked username against a standard alphanumeric wordlist.
-* **Result:** Successfully cracked Bob's network credential mapping: **`bob:bubbles`**.
+* **Result:** Successfully cracked Bob's network credential mapping: **`bob:[redacted]`**.
 
 ### 4. Cross Service Pivot (Tomcat Auditing)
 Tested the recovered credential set against the administrative management interfaces of Apache Tomcat located on the secondary high port allocation.
@@ -55,7 +55,7 @@ Dropped from the interactive framework stager directly into a native system shel
 ## 🧠 Deep-Dive Security Lessons (Core Principles)
 
 ### 🔑 Principle 1: The Danger of Credential Reuse Vectors
-System administrators often treat application layer boundaries with varying tiers of security attention. Deploying an identical credential profile (`bob:bubbles`) across an unprivileged web repository and a critical container manager allows an attacker to leverage minor info leaks to compromise full internal backend clusters.
+System administrators often treat application layer boundaries with varying tiers of security attention. Deploying an identical credential profile (`bob:[redacted]`) across an unprivileged web repository and a critical container manager allows an attacker to leverage minor info leaks to compromise full internal backend clusters.
 
 ### 🛡️ Principle 2: Role-Based Access Controls (RBAC) & CSRF Defense Mechanics
 Modern application layers utilize unique CSRF security tokens inside their HTML Graphical User Interfaces to prevent automated scripts from conducting blind executions. When programmatic text APIs (`manager-script`) throw strict `403 Forbidden` access rejections, the defense can be natively bypassed by using exploitation modules that mimic authentic browser sessions and drop components directly into active HTML form file uploads.

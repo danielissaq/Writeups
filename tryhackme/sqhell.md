@@ -1,3 +1,5 @@
+# SQHell (TryHackMe)
+
 > A permanent knowledge reference documenting the SQL Injection concepts learned through the TryHackMe SQHell room.
 >
 > This write-up focuses on understanding the vulnerability from an architectural perspective: how applications create SQL queries, how attackers manipulate query logic, why the vulnerability exists, and how secure engineering prevents it.

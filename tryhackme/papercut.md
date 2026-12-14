@@ -1,3 +1,5 @@
+# PaperCut, CVE-2023-27350 (TryHackMe)
+
 > Notes and key takeaways from the TryHackMe room covering **CVE-2023-27350**, a critical authentication bypass vulnerability in PaperCut MF/NG that can lead to remote code execution (RCE).
 
 > **Disclaimer:** These notes are for educational purposes and summarize concepts learned from the TryHackMe room. Do not test against systems you do not own or have explicit permission to assess.

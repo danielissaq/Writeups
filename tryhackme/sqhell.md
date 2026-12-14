@@ -4,9 +4,7 @@
 >
 > This write-up focuses on understanding the vulnerability from an architectural perspective: how applications create SQL queries, how attackers manipulate query logic, why the vulnerability exists, and how secure engineering prevents it.
 
----
-
-# 🎯 Room Overview
+# Room Overview
 
 ## Target Category
 
@@ -18,11 +16,9 @@
 
 ## Vulnerability Classification
 
-**CWE-89 — Improper Neutralization of Special Elements used in an SQL Command**
+**CWE-89, Improper Neutralization of Special Elements used in an SQL Command**
 
----
-
-# 🧠 Core Objective
+# Core Objective
 
 The purpose of SQHell is not simply learning SQL payloads.
 
@@ -46,9 +42,7 @@ Untrusted User Input
 Executable Database Command
 ```
 
----
-
-# 🏗️ Application Architecture
+# Application Architecture
 
 A vulnerable web application normally follows this flow:
 
@@ -83,9 +77,7 @@ A vulnerable web application normally follows this flow:
 
 The vulnerability occurs when the application allows the user to affect the SQL query before it reaches the database.
 
----
-
-# ⚙️ Understanding SQL Injection
+# Understanding SQL Injection
 
 A database normally receives instructions created by the application.
 
@@ -113,9 +105,7 @@ The database does not know who created each part of the query.
 
 It only sees SQL.
 
----
-
-# 🔬 The Root Cause
+# The Root Cause
 
 A vulnerable application may build queries like this:
 
@@ -138,8 +128,6 @@ WHERE username='bob';
 ```
 
 Everything works.
-
----
 
 An attacker instead supplies SQL syntax:
 
@@ -175,9 +163,7 @@ Since:
 
 is always true, the condition succeeds.
 
----
-
-# 🧩 SQL Parser Mental Model
+# SQL Parser Mental Model
 
 The database does not see:
 
@@ -228,9 +214,7 @@ Returned Result
 
 The vulnerability exists because attacker input reaches the parser as SQL syntax.
 
----
-
-# 🧭 SQHell Attack Methodology
+# SQHell Attack Methodology
 
 The correct mindset when approaching SQL Injection is not:
 
@@ -239,8 +223,6 @@ The correct mindset when approaching SQL Injection is not:
 The correct mindset is:
 
 > "How is my input being interpreted by the application and database?"
-
----
 
 # 1. Reconnaissance
 
@@ -267,16 +249,10 @@ The goal:
 ```
 Find User Input
 
-        ↓
-
 Determine Processing
-
-        ↓
 
 Identify Database Interaction
 ```
-
----
 
 # 2. Injection Verification
 
@@ -307,8 +283,6 @@ username='admin''
 ```
 
 If the application reacts differently, it indicates that input may be reaching the SQL interpreter.
-
----
 
 # 3. Understanding Query Manipulation
 
@@ -347,8 +321,6 @@ Always true condition
 
 The database may return unintended results.
 
----
-
 # 4. Database Discovery
 
 After gaining influence over SQL execution, attackers usually attempt to understand the database structure.
@@ -378,8 +350,6 @@ They want:
 - Credentials
 - Sensitive records
 - Application secrets
-
----
 
 # 5. SQL UNION Concept
 
@@ -433,8 +403,6 @@ Requirements:
 - Compatible data types
 - Valid SQL syntax
 
----
-
 # 6. Blind SQL Injection Concept
 
 Sometimes applications do not display database output.
@@ -461,9 +429,7 @@ Information can be extracted by observing:
 - Error behaviour
 - Response timing
 
----
-
-# 🛡️ Defensive Engineering
+# Defensive Engineering
 
 ## 1. Prepared Statements
 
@@ -500,8 +466,6 @@ Separately.
 
 The input cannot become executable SQL.
 
----
-
 # 2. Least Privilege
 
 Applications should never connect using excessive database permissions.
@@ -528,8 +492,6 @@ Restricted Database Account
 
 If SQL Injection occurs, the impact is limited.
 
----
-
 # 3. Safe Error Handling
 
 Verbose database errors can reveal:
@@ -540,8 +502,6 @@ Verbose database errors can reveal:
 - Internal application details
 
 Production systems should log technical errors internally while showing users safe messages.
-
----
 
 # 4. Input Validation
 
@@ -563,11 +523,9 @@ Unexpected SQL Syntax
 
 Validation improves security, but it should not replace prepared statements.
 
----
+# Key Lessons From SQHell
 
-# 🧠 Key Lessons From SQHell
-
-## Lesson 1 — Code and Data Must Stay Separate
+## Lesson 1: Code and Data Must Stay Separate
 
 The fundamental SQL Injection failure:
 
@@ -578,12 +536,10 @@ Data becomes Code
 Secure design maintains:
 
 ```
-Code ≠ Data
+Code is not Data
 ```
 
----
-
-## Lesson 2 — Databases Trust Applications
+## Lesson 2: Databases Trust Applications
 
 The database is not making a security decision.
 
@@ -591,9 +547,7 @@ It assumes the application sends valid instructions.
 
 The application is responsible for controlling what reaches the database.
 
----
-
-## Lesson 3 — Payload Memorization Is Not Mastery
+## Lesson 3: Payload Memorization Is Not Mastery
 
 Knowing:
 
@@ -610,9 +564,7 @@ Real understanding comes from knowing:
 - Why the logic changes
 - Why the database accepts the query
 
----
-
-# 🔐 Final Mental Model
+# Final Mental Model
 
 Remember SQL Injection like this:
 
@@ -632,7 +584,6 @@ SQL Query Construction
       v
 
 Database Executes Modified Query
-
 
 Secure Application:
 
@@ -655,9 +606,7 @@ User Data
 Safe Execution
 ```
 
----
-
-# 🎓 Final Takeaway
+# Final Takeaway
 
 SQHell demonstrates one of the most important lessons in web security:
 
@@ -677,9 +626,7 @@ The solution is secure architecture:
 - Safe error handling
 - Clear separation between code and data
 
----
-
-# 📚 Knowledge Summary
+# Knowledge Summary
 
 | Concept | Understanding |
 |---|---|
@@ -691,7 +638,5 @@ The solution is secure architecture:
 | Prepared Statements | Separating SQL from user data |
 | Least Privilege | Reducing impact of compromise |
 
----
-
-**Repository Purpose:**  
+**Repository Purpose:**
 A long-term cybersecurity reference documenting lessons learned from the TryHackMe SQHell room and SQL Injection fundamentals.

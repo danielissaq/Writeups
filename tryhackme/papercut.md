@@ -4,9 +4,7 @@
 
 > **Disclaimer:** These notes are for educational purposes and summarize concepts learned from the TryHackMe room. Do not test against systems you do not own or have explicit permission to assess.
 
----
-
-# 📌 Overview
+# Overview
 
 | Field | Value |
 |-------|-------|
@@ -14,20 +12,16 @@
 | Severity | Critical (CVSS 9.8) |
 | Product | PaperCut MF / NG |
 | Vulnerability | Authentication Bypass |
-| Impact | Administrator Access → Remote Code Execution |
+| Impact | Administrator Access  Remote Code Execution |
 | Exploitation | Unauthenticated |
 
----
-
-# 📖 What is PaperCut?
+# What is PaperCut?
 
 PaperCut MF/NG is a print management solution used by schools, universities, businesses, and government organizations to manage printers, print quotas, and user authentication.
 
 Since it often integrates with Active Directory and manages sensitive infrastructure, compromising a PaperCut server can have serious consequences.
 
----
-
-# ⚠️ Vulnerability Summary
+# Vulnerability Summary
 
 CVE-2023-27350 is an **authentication bypass** vulnerability.
 
@@ -35,46 +29,40 @@ An attacker can bypass the login process and gain administrator-level access to 
 
 Once administrator access is obtained, legitimate administrative functionality can be abused to execute operating system commands, resulting in **Remote Code Execution (RCE)**.
 
----
-
-# 🔄 Attack Flow
+# Attack Flow
 
 ```text
 Internet
     │
-    ▼
+
 PaperCut Web Server
     │
-    ▼
+
 Authentication Bypass
     │
-    ▼
+
 Administrator Access
     │
-    ▼
+
 Administrative Features
     │
-    ▼
+
 Execute OS Commands
     │
-    ▼
+
 SYSTEM (Windows)
 or
 root (Linux)
 ```
 
----
-
-# 🧠 Key Concepts
+# Key Concepts
 
 - Authentication bypass vulnerabilities can completely eliminate the need for passwords.
 - Administrative functionality often provides indirect paths to RCE.
 - Legitimate application features can become attack primitives.
 - Public-facing enterprise software should always be kept updated.
 
----
-
-# 🔍 Enumeration
+# Enumeration
 
 Things worth identifying during reconnaissance:
 
@@ -93,9 +81,7 @@ curl
 ffuf
 ```
 
----
-
-# 🚩 Exploitation Concept
+# Exploitation Concept
 
 The overall attack chain is:
 
@@ -108,9 +94,7 @@ The overall attack chain is:
 
 The TryHackMe room demonstrates this process in a safe lab environment.
 
----
-
-# 🛡️ Detection Opportunities
+# Detection Opportunities
 
 Potential indicators of compromise include:
 
@@ -123,9 +107,7 @@ Potential indicators of compromise include:
 - Scheduled task creation
 - Unusual outbound network connections
 
----
-
-# 🔒 Mitigation
+# Mitigation
 
 Upgrade to patched versions:
 
@@ -141,9 +123,7 @@ Additional recommendations:
 - Apply security updates promptly
 - Monitor process creation from the PaperCut service
 
----
-
-# 🎯 MITRE ATT&CK Mapping
+# MITRE ATT&CK Mapping
 
 | Tactic | Technique |
 |---------|-----------|
@@ -153,9 +133,7 @@ Additional recommendations:
 | Persistence | Depends on attacker actions |
 | Defense Evasion | Living Off the Land |
 
----
-
-# 📚 What I Learned
+# What I Learned
 
 - Authentication bypasses are among the most impactful web vulnerabilities.
 - Remote code execution is often achieved by abusing legitimate features rather than exploiting memory corruption.
@@ -163,39 +141,31 @@ Additional recommendations:
 - Enterprise software should be patched quickly after security advisories are released.
 - A single web vulnerability can lead to complete system compromise.
 
----
-
-# 📝 Room Notes
+# Room Notes
 
 ### Important Takeaways
 
-- Authentication bypass ≠ privilege escalation; it grants immediate administrative access.
+- Authentication bypass is not privilege escalation; it grants immediate administrative access.
 - Administrator functionality should always be considered a potential attack surface.
 - Always identify software versions during enumeration.
 - Look for built-in scripting, synchronization, or automation features after obtaining admin access.
 - Monitor child processes created by web applications.
 
----
-
-# 📂 Tools Mentioned
+# Tools Mentioned
 
 - Nmap
 - Curl
 - WhatWeb
 - FFUF
 
----
+# References
 
-# 📖 References
-
-- TryHackMe — PaperCut: CVE-2023-27350
-- NIST National Vulnerability Database — CVE-2023-27350
+- TryHackMe, PaperCut: CVE-2023-27350
+- NIST National Vulnerability Database, CVE-2023-27350
 - CISA Advisory AA23-131A
 - PaperCut Security Advisory
 
----
-
-# ✅ Skills Practiced
+# Skills Practiced
 
 - Web Enumeration
 - Vulnerability Identification
@@ -206,9 +176,7 @@ Additional recommendations:
 - MITRE ATT&CK Mapping
 - Enterprise Software Security
 
----
-
-## ⭐ Summary
+## Summary
 
 This room demonstrates how a seemingly simple **authentication bypass** can escalate into **full Remote Code Execution** by abusing legitimate administrator functionality.
 

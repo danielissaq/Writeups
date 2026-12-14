@@ -1,12 +1,10 @@
-# Athena — TryHackMe
+# Athena: TryHackMe
 
 > **Platform:** TryHackMe
 > **Room:** Athena
 > **Difficulty:** Medium
 > **Target:** Linux
 > **Objective:** Obtain user and root access through enumeration, web command injection, privilege escalation, and kernel module abuse.
-
----
 
 ## Table of Contents
 
@@ -40,8 +38,6 @@
 * [28. Defensive Recommendations](#28-defensive-recommendations)
 * [29. Conclusion](#29-conclusion)
 
----
-
 # 1. Introduction
 
 Athena is a Linux penetration testing lab from TryHackMe.
@@ -73,8 +69,6 @@ The eventual compromise involves multiple stages rather than a single vulnerabil
 
 The flag values are deliberately omitted from this write-up.
 
----
-
 # 2. Engagement Scope
 
 This walkthrough is intended for the authorized TryHackMe Athena laboratory environment.
@@ -88,8 +82,6 @@ The target IP used during this session was:
 ```
 
 The IP belongs to the lab instance and should not be assumed to be permanent.
-
----
 
 # 3. Methodology
 
@@ -145,8 +137,6 @@ A major principle throughout the assessment was:
 
 > Do not immediately attack everything. First understand what the service does, what information it exposes, and how the application's input reaches the underlying operating system.
 
----
-
 # 4. Workspace Preparation
 
 A dedicated directory was created to keep enumeration results, exploits, loot, notes, and screenshots separate.
@@ -193,8 +183,6 @@ creates:
 
 This is considerably better for later reporting than relying on terminal history.
 
----
-
 # 5. Host Discovery
 
 The target was first checked with ICMP:
@@ -210,8 +198,6 @@ The host responded successfully:
 ```
 
 This established that the target was reachable from the AttackBox.
-
----
 
 # 6. Full TCP Port Scan
 
@@ -270,8 +256,6 @@ A professional assessment therefore commonly performs:
 2. Full TCP port enumeration.
 3. Service/version enumeration against confirmed ports.
 
----
-
 # 7. Service Enumeration
 
 The discovered ports were then fingerprinted:
@@ -319,8 +303,6 @@ Message signing enabled but not required
 
 That is useful information for a professional assessment, although it was not the direct route to compromise in this room.
 
----
-
 # 8. SMB Enumeration
 
 Because ports 139 and 445 were open, SMB was investigated.
@@ -359,8 +341,6 @@ msg_for_administrator.txt
 
 The file was downloaded and preserved as evidence.
 
----
-
 # 9. Discovering the Web Application
 
 The contents of `msg_for_administrator.txt` were:
@@ -385,8 +365,6 @@ This provided a direct lead toward:
 This is a good example of why SMB enumeration matters.
 
 The anonymous share itself did not immediately provide credentials, but it disclosed internal application information.
-
----
 
 # 10. Web Application Enumeration
 
@@ -435,8 +413,6 @@ The important question became:
 
 > How does the application process the `ip` parameter?
 
----
-
 # 11. Understanding the Ping Function
 
 A baseline request was sent:
@@ -466,8 +442,6 @@ That is a classic place to investigate for command injection.
 However, simply assuming command injection is insufficient.
 
 The next step was to understand the application's input filtering.
-
----
 
 # 12. Command Injection Testing
 
@@ -521,8 +495,6 @@ The application therefore attempted to prevent command injection by blacklisting
 
 This is a flawed security model.
 
----
-
 # 13. Bypassing the Input Filter
 
 The crucial observation was that the blacklist only checked three characters.
@@ -569,8 +541,6 @@ uid=33(www-data) gid=33(www-data) groups=33(www-data)
 
 This was the breakthrough.
 
----
-
 # 14. Why the Newline Bypass Worked
 
 The blacklist implemented:
@@ -609,8 +579,6 @@ ping [user input]
 where `[user input]` could contain a newline.
 
 Therefore the newline became a command separator despite the blacklist.
-
----
 
 # 15. Confirming Remote Command Execution
 
@@ -658,8 +626,6 @@ www-data
 ```
 
 This is a full remote command execution primitive.
-
----
 
 # 16. Initial Access
 
@@ -712,8 +678,6 @@ An interactive shell makes it possible to:
 * search for credentials
 * run local enumeration tools
 
----
-
 # 17. Post-Exploitation Enumeration
 
 Once `www-data` access is obtained, enumeration should become systematic.
@@ -757,8 +721,6 @@ to:
 ```text
 athena
 ```
-
----
 
 # 18. Cron / Backup Mechanism
 
@@ -814,8 +776,6 @@ backup.sh
 athena
 ```
 
----
-
 # 19. Exploiting the Writable Backup Script
 
 Because `www-data` can modify `backup.sh`, the script can be altered so that execution results in code execution as `athena`.
@@ -853,8 +813,6 @@ The important lesson here is that the cron job itself does not need to be writab
 
 It is enough for an attacker to be able to modify a script that the privileged account executes.
 
----
-
 # 20. User Flag
 
 Once the `athena` shell is obtained, enumerate the user's home directory:
@@ -882,8 +840,6 @@ athena
    v
 user.txt
 ```
-
----
 
 # 21. Privilege Escalation to Root
 
@@ -914,8 +870,6 @@ The binary involved is:
 `insmod` loads a Linux kernel module into the running kernel.
 
 Therefore the permission effectively gives the user the ability to load a specific kernel module with root privileges.
-
----
 
 # 22. Investigating `venom.ko`
 
@@ -953,8 +907,6 @@ described as a:
 rootkit
 ```
 
----
-
 # 23. Rootkit Analysis
 
 The module is related to the publicly known Diamorphine Linux kernel rootkit.
@@ -982,8 +934,6 @@ modinfo venom.ko
 ```
 
 A reverse-engineering tool such as Ghidra can then be used to inspect the module.
-
----
 
 # 24. Modified Signal Mechanism
 
@@ -1018,8 +968,6 @@ in decimal.
 Therefore the target's modified module responds to the modified signal rather than simply following the original upstream behavior.
 
 This discrepancy is intentional and is one of the more interesting parts of the Athena room.
-
----
 
 # 25. Kernel Module Exploitation
 
@@ -1073,8 +1021,6 @@ The expected result is:
 uid=0(root)
 ```
 
----
-
 # 26. Root Flag
 
 Once root access is obtained, inspect the root filesystem:
@@ -1089,8 +1035,6 @@ The final root flag is located in the root user's environment.
 The actual flag value is intentionally not included in this README.
 
 This keeps the repository useful as a learning resource without simply publishing the room answers.
-
----
 
 # 27. Complete Attack Chain
 
@@ -1164,8 +1108,6 @@ The entire Athena compromise can be represented as follows:
                              |             ROOT
 ```
 
----
-
 # 28. Evidence and Reporting
 
 A major goal of this exercise was not merely obtaining access, but documenting the assessment properly.
@@ -1210,8 +1152,6 @@ enum/12_ping_source.html
 ```
 
 This is preferable to having a terminal full of commands with no record of which output belongs to which test.
-
----
 
 # 29. What Was Actually Verified During This Session
 
@@ -1329,8 +1269,6 @@ Confirmed that the filtering function only checked:
 
 The later cron/backup and kernel-module path comes from the intended Athena exploitation chain represented by the supplied room write-up and should be labeled as reconstructed unless independently reproduced.
 
----
-
 # 30. Important Technical Lessons
 
 ## 30.1 Never stop at the default Nmap scan
@@ -1352,8 +1290,6 @@ Service/version detection
 Protocol-specific enumeration
 ```
 
----
-
 ## 30.2 SMB anonymous access can disclose attack paths
 
 Anonymous SMB access does not necessarily mean:
@@ -1373,8 +1309,6 @@ It can instead reveal:
 
 In Athena, a simple text file pointed directly toward the web application.
 
----
-
 ## 30.3 Blacklists are fragile
 
 The vulnerable code attempted to prevent command injection by blocking:
@@ -1390,8 +1324,6 @@ That is not sufficient.
 Shell command parsing contains many constructs.
 
 A security control should not attempt to enumerate every dangerous character.
-
----
 
 ## 30.4 Validate the data type
 
@@ -1413,8 +1345,6 @@ For example, server-side PHP could use an IP validation function and reject ever
 
 Even better, the application should avoid invoking a shell at all.
 
----
-
 # 31. Why Shell Invocation Is Dangerous
 
 A vulnerable implementation may conceptually look like:
@@ -1430,8 +1360,6 @@ A safer architecture is to invoke the underlying process without allowing shell 
 The fundamental security principle is:
 
 > Never concatenate untrusted input into an operating-system command.
-
----
 
 # 32. Why the Cron Escalation Works
 
@@ -1462,8 +1390,6 @@ What files do those cron jobs execute,
 and who can modify those files?
 ```
 
----
-
 # 33. Why `sudo -l` Matters
 
 After obtaining a new user, one of the highest-value checks is:
@@ -1488,8 +1414,6 @@ insmod
 
 permission.
 
----
-
 # 34. Why Kernel Modules Are Extremely Dangerous
 
 A Linux kernel module executes in kernel context.
@@ -1513,8 +1437,6 @@ A kernel module operates with extremely high privilege.
 Therefore allowing an untrusted user to load arbitrary or attacker-controlled kernel modules is a severe security issue.
 
 The Athena scenario demonstrates this directly.
-
----
 
 # 35. Why Binary Analysis Matters
 
@@ -1559,8 +1481,6 @@ Exploit the target-specific implementation
 ```
 
 The modified signal behavior is an excellent example of why blindly following a public exploit can fail.
-
----
 
 # 36. Professional Pentesting Mindset
 
@@ -1623,8 +1543,6 @@ Can another tester reproduce my findings from my evidence?
 
 That final question is what separates a messy terminal session from a professional penetration-test report.
 
----
-
 # 37. Defensive Recommendations
 
 The Athena vulnerabilities could be mitigated through several controls.
@@ -1645,8 +1563,6 @@ Reject everything else.
 
 Prefer APIs/process execution mechanisms that do not invoke a shell.
 
----
-
 ## Input Validation
 
 Replace blacklist filtering:
@@ -1661,15 +1577,11 @@ with strict allowlist validation.
 
 For an IP field, only accept valid IPv4/IPv6 addresses.
 
----
-
 ## SMB
 
 Anonymous SMB access should be disabled unless explicitly required.
 
 Sensitive files should not be readable through unauthenticated shares.
-
----
 
 ## Cron
 
@@ -1687,8 +1599,6 @@ For example, a privileged backup script should not be:
 owned by www-data
 ```
 
----
-
 ## Sudo
 
 Users should not receive unnecessary `NOPASSWD` permissions.
@@ -1696,8 +1606,6 @@ Users should not receive unnecessary `NOPASSWD` permissions.
 Particularly dangerous commands include utilities that can load code, execute programs, or otherwise affect the system at a privileged level.
 
 `insmod` should not be granted to an untrusted user.
-
----
 
 ## Kernel Security
 
@@ -1710,8 +1618,6 @@ Where appropriate:
 * use module signing
 * monitor kernel-module insertion
 * investigate unexpected modules immediately
-
----
 
 # 38. Detection Opportunities
 
@@ -1759,8 +1665,6 @@ lsmod
 ```
 
 or being inserted into the running kernel.
-
----
 
 # 39. Final Attack Chain Summary
 
@@ -1844,8 +1748,6 @@ modified kernel rootkit
 root
 ```
 
----
-
 # 40. Conclusion
 
 Athena is a good example of why penetration testing should be treated as a chain of hypotheses rather than a collection of random tools.
@@ -1856,39 +1758,39 @@ Instead, the assessment progressed through several information sources:
 
 ```text
 Nmap
-  ↓
+
 SMB
-  ↓
+
 anonymous share
-  ↓
+
 administrator message
-  ↓
+
 web application
-  ↓
+
 ping functionality
-  ↓
+
 input validation testing
-  ↓
+
 newline bypass
-  ↓
+
 command execution
-  ↓
+
 www-data
-  ↓
+
 cron enumeration
-  ↓
+
 writable backup script
-  ↓
+
 athena
-  ↓
+
 sudo enumeration
-  ↓
+
 insmod
-  ↓
+
 kernel module analysis
-  ↓
+
 modified rootkit
-  ↓
+
 root
 ```
 
@@ -1916,8 +1818,6 @@ They are the reasoning steps:
 
 Athena ultimately demonstrates how a relatively small number of weaknesses can be chained together to move from unauthenticated network access all the way to root.
 
----
-
 ## Flag Disclosure
 
 The actual:
@@ -1930,8 +1830,6 @@ root.txt
 values are intentionally **not included** in this repository.
 
 They should be obtained directly from the authorized TryHackMe instance after reproducing the attack chain.
-
----
 
 ## Evidence Status
 
